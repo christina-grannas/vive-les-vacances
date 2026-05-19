@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Franska – Glosförhör</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bleu: #1a3a5c;
+    --bleu-light: #2d5986;
+    --or: #c8972a;
+    --creme: #faf7f0;
+    --gris: #f0ece3;
+    --text: #1a1a1a;
+    --text-light: #666;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --red: #D85A30;
+    --red-light: #FAECE7;
+    --border: #ddd8ce;
+    --card-bg: #ffffff;
+    --bg: #faf7f0;
+    --stat-bg: #f0ece3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bleu: #5b8fc9;
+      --bleu-light: #7aaee0;
+      --or: #e8b84b;
+      --creme: #1a1a1a;
+      --gris: #252525;
+      --text: #f0ede6;
+      --text-light: #aaa;
+      --border: #333;
+      --card-bg: #222;
+      --bg: #1a1a1a;
+      --stat-bg: #252525;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; min-height: 100vh; }
+
+  .app { max-width: 640px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  header { border-top: 5px solid var(--bleu); padding: 20px 0 16px; margin-bottom: 28px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--bleu); }
+  header .sub { font-size: 0.8rem; color: var(--text-light); letter-spacing: 1px; text-transform: uppercase; margin-left: auto; }
+
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .filter-row label { font-size: 13px; color: var(--text-light); }
+  .filter-row select {
+    font-size: 13px; padding: 6px 10px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card-bg); color: var(--text); cursor: pointer;
+  }
+
+  .mode-bar { display: flex; gap: 8px; margin-bottom: 20px; }
+  .mode-btn {
+    padding: 7px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card-bg); color: var(--text); cursor: pointer; font-size: 13px;
+    font-family: inherit; transition: background 0.15s;
+  }
+  .mode-btn.active { background: var(--stat-bg); border-color: #aaa; font-weight: 600; }
+  .mode-btn:hover { background: var(--stat-bg); }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .stat { background: var(--stat-bg); border-radius: 8px; padding: 10px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 600; }
+  .stat-num.green { color: var(--green); }
+  .stat-num.red { color: var(--red); }
+  .stat-lbl { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 24px; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.3s; }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px;
+    padding: 2rem 1.5rem 1.5rem; min-height: 180px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; margin-bottom: 20px; text-align: center;
+  }
+  .card-cat { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-light); }
+  .card-dir { font-size: 12px; color: var(--text-light); margin-bottom: 4px; }
+  .card-q { font-size: 21px; font-weight: 600; color: var(--text); line-height: 1.4; }
+  .card-a { font-size: 17px; color: var(--green); padding-top: 12px; border-top: 1px solid var(--border); width: 100%; display: none; }
+  .card-a.shown { display: block; }
+
+  .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .input-row input {
+    flex: 1; padding: 10px 14px; font-size: 15px; font-family: inherit;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card-bg); color: var(--text);
+    outline: none; transition: border-color 0.15s;
+  }
+  .input-row input:focus { border-color: var(--bleu); }
+  .input-row input.correct { border-color: var(--green); background: var(--green-light); color: #0a4a30; }
+  .input-row input.wrong { border-color: var(--red); background: var(--red-light); color: #5a1a00; }
+
+  .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .btn {
+    padding: 9px 22px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card-bg); color: var(--text); cursor: pointer;
+    font-size: 14px; font-family: inherit; transition: background 0.15s;
+  }
+  .btn:hover { background: var(--stat-bg); }
+  .btn.primary { background: var(--stat-bg); font-weight: 600; }
+  .btn.success { border-color: var(--green); color: var(--green); }
+  .btn.success:hover { background: var(--green-light); }
+  .btn.danger { border-color: var(--red); color: var(--red); }
+  .btn.danger:hover { background: var(--red-light); }
+  .btn.big { padding: 11px 28px; font-size: 15px; }
+
+  .feedback { text-align: center; font-size: 14px; min-height: 22px; color: var(--text-light); margin-bottom: 8px; }
+  .feedback.correct { color: var(--green); font-weight: 600; }
+  .feedback.wrong { color: var(--red); }
+
+  .done-screen { text-align: center; padding: 2.5rem 1rem; }
+  .done-screen .emoji { font-size: 48px; margin-bottom: 12px; }
+  .done-screen h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--bleu); margin-bottom: 8px; }
+  .done-screen p { color: var(--text-light); font-size: 14px; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span style="font-size:1.8rem;">🇫🇷</span>
+    <h1>Glosförhör</h1>
+    <span class="sub">Vive les Vacances!</span>
+  </header>
+
+  <div class="filter-row">
+    <label>Kategori:</label>
+    <select id="cat-select">
+      <option value="all">Alla</option>
+      <option value="ovn9">Övning 9 – Passé composé</option>
+      <option value="ovn10">Övning 10 – Översätt</option>
+      <option value="ovn11">Övning 11 – Nekande form</option>
+      <option value="övning6">Övning 6 – Reseord</option>
+      <option value="general">Allmänna ord</option>
+      <option value="romain">Texto Romain → David</option>
+      <option value="david">Texto David → Romain</option>
+      <option value="leila">Texto Leila → Noémie</option>
+      <option value="noemie">Texto Noémie → Leila</option>
+      <option value="bric">Bric-à-brac</option>
+    </select>
+    <label style="margin-left:8px;">Riktning:</label>
+    <select id="dir-select">
+      <option value="fr2sv">Franska → Svenska</option>
+      <option value="sv2fr">Svenska → Franska</option>
+      <option value="random">Slumpa</option>
+    </select>
+  </div>
+
+  <div class="mode-bar">
+    <button class="mode-btn active" id="btn-flash" onclick="setMode('flash')">🃏 Flashkort</button>
+    <button class="mode-btn" id="btn-write" onclick="setMode('write')">✏️ Skriv svar</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-lbl">Totalt</div></div>
+    <div class="stat"><div class="stat-num" id="s-left">0</div><div class="stat-lbl">Kvar</div></div>
+    <div class="stat"><div class="stat-num green" id="s-correct">0</div><div class="stat-lbl">Rätt</div></div>
+    <div class="stat"><div class="stat-num red" id="s-wrong">0</div><div class="stat-lbl">Fel</div></div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+  <div id="main"></div>
+</div>
+
+<script>
+const WORDS = [
+  {cat:"ovn9", fr:"louer – Alain ___", sv:"a loué"},
+  {cat:"ovn9", fr:"chanter – Mes oiseaux ___", sv:"ont chanté"},
+  {cat:"ovn9", fr:"acheter – Tu ___", sv:"as acheté"},
+  {cat:"ovn9", fr:"parler – J' ___", sv:"ai parlé"},
+  {cat:"ovn9", fr:"rencontrer – Nous ___", sv:"avons rencontré"},
+  {cat:"ovn9", fr:"habiter – Vous ___", sv:"avez habité"},
+  {cat:"ovn9", fr:"décider – Anne ___", sv:"a décidé"},
+  {cat:"ovn9", fr:"étudier – J' ___", sv:"ai étudié"},
+  {cat:"ovn9", fr:"marcher – Mon frère et moi, on ___", sv:"a marché"},
+  {cat:"ovn10", fr:"Nous avons joué au tennis.", sv:"Vi har spelat tennis."},
+  {cat:"ovn10", fr:"Papa a téléphoné deux fois.", sv:"Pappa har ringt två gånger."},
+  {cat:"ovn10", fr:"Mes parents ont écouté la radio.", sv:"Mina föräldrar har lyssnat på radio."},
+  {cat:"ovn10", fr:"Nous avons regardé la télé.", sv:"Vi har tittat på tv."},
+  {cat:"ovn10", fr:"J'ai nagé dans la mer.", sv:"Jag har simmat i havet."},
+  {cat:"ovn10", fr:"Vincent a mangé une pomme.", sv:"Vincent har ätit ett äpple."},
+  {cat:"ovn11", fr:"Nous n'avons pas joué au tennis.", sv:"Nous avons joué au tennis. (nekande)"},
+  {cat:"ovn11", fr:"Papa n'a pas téléphoné deux fois.", sv:"Papa a téléphoné deux fois. (nekande)"},
+  {cat:"ovn11", fr:"Mes parents n'ont pas écouté la radio.", sv:"Mes parents ont écouté la radio. (nekande)"},
+  {cat:"ovn11", fr:"Nous n'avons pas regardé la télé.", sv:"Nous avons regardé la télé. (nekande)"},
+  {cat:"ovn11", fr:"Je n'ai pas nagé dans la mer.", sv:"J'ai nagé dans la mer. (nekande)"},
+  {cat:"ovn11", fr:"Vincent n'a pas mangé une pomme.", sv:"Vincent a mangé une pomme. (nekande)"},
+  {cat:"övning6", fr:"seul(e)", sv:"ensam"},
+  {cat:"övning6", fr:"avec des ami(e)s", sv:"med vänner"},
+  {cat:"övning6", fr:"avec ta classe", sv:"med din klass"},
+  {cat:"övning6", fr:"en famille", sv:"med familjen"},
+  {cat:"övning6", fr:"chez toi", sv:"hemma"},
+  {cat:"övning6", fr:"en Suède", sv:"i Sverige"},
+  {cat:"övning6", fr:"à l'étranger", sv:"utomlands"},
+  {cat:"övning6", fr:"à la mer", sv:"vid havet"},
+  {cat:"övning6", fr:"à la campagne", sv:"på landet"},
+  {cat:"övning6", fr:"à la montagne", sv:"i bergen"},
+  {cat:"övning6", fr:"en ville", sv:"i staden"},
+  {cat:"övning6", fr:"à l'hôtel", sv:"på hotell"},
+  {cat:"övning6", fr:"au camping", sv:"på camping"},
+  {cat:"övning6", fr:"dans une auberge de jeunesse", sv:"på vandrarhem"},
+  {cat:"övning6", fr:"dans un gîte", sv:"i stuga / semesterhus"},
+  {cat:"övning6", fr:"dans un appartement", sv:"i en lägenhet"},
+  {cat:"övning6", fr:"dans une maison", sv:"i ett hus"},
+  {cat:"övning6", fr:"dans un camp de vacances", sv:"på semesterläger"},
+  {cat:"övning6", fr:"chez des amis", sv:"hos vänner"},
+  {cat:"övning6", fr:"chez ta famille", sv:"hos din familj"},
+  {cat:"övning6", fr:"en avion", sv:"med flyg"},
+  {cat:"övning6", fr:"en voiture", sv:"med bil"},
+  {cat:"övning6", fr:"en train", sv:"med tåg"},
+  {cat:"övning6", fr:"en bateau", sv:"med båt"},
+  {cat:"övning6", fr:"en car", sv:"med buss"},
+  {cat:"övning6", fr:"à vélo", sv:"med cykel"},
+  {cat:"övning6", fr:"bronzer sur une plage", sv:"sola på en strand"},
+  {cat:"övning6", fr:"visiter des sites et des monuments", sv:"besöka platser och monument"},
+  {cat:"övning6", fr:"faire des activités sportives", sv:"göra sportaktiviteter"},
+  {cat:"övning6", fr:"rencontrer des gens", sv:"träffa folk"},
+  {cat:"övning6", fr:"aller en boîte / sortir le soir", sv:"gå på klubb / gå ut på kvällen"},
+  {cat:"general", fr:"partir", sv:"åka"},
+  {cat:"general", fr:"à l'aventure", sv:"på måfå, på vinst och förlust"},
+  {cat:"general", fr:"inconnu(e)", sv:"okänd"},
+  {cat:"general", fr:"séjour", sv:"språkresa"},
+  {cat:"general", fr:"découvrir", sv:"upptäcka"},
+  {cat:"general", fr:"tout cela", sv:"allt det"},
+  {cat:"general", fr:"texto", sv:"sms"},
+  {cat:"romain", fr:"depuis que je suis arrivé", sv:"sedan jag kom"},
+  {cat:"romain", fr:"vit (vivre)", sv:"bor (att bo)"},
+  {cat:"romain", fr:"il y a 45 ans", sv:"för 45 år sedan"},
+  {cat:"romain", fr:"phrase", sv:"mening"},
+  {cat:"romain", fr:"méga", sv:"jätte-"},
+  {cat:"romain", fr:"nourriture", sv:"mat"},
+  {cat:"romain", fr:"haricots blancs", sv:"vita bönor"},
+  {cat:"romain", fr:"œuf sur le plat", sv:"stekt ägg"},
+  {cat:"romain", fr:"c'est le top !", sv:"det är toppen!"},
+  {cat:"romain", fr:"cours", sv:"lektion"},
+  {cat:"romain", fr:"tous les matins", sv:"varje morgon"},
+  {cat:"romain", fr:"excursion", sv:"utflykt"},
+  {cat:"romain", fr:"site", sv:"plats, ställe"},
+  {cat:"romain", fr:"qu'est-ce que tu fais de beau ?", sv:"vad gör du för något?"},
+  {cat:"david", fr:"en avoir ras le bol", sv:"ha fått nog"},
+  {cat:"david", fr:"loué", sv:"hyrt"},
+  {cat:"david", fr:"chalet", sv:"stuga"},
+  {cat:"david", fr:"loin de", sv:"långt borta från"},
+  {cat:"david", fr:"vache", sv:"ko"},
+  {cat:"david", fr:"faire une randonnée", sv:"vandra"},
+  {cat:"david", fr:"marcher", sv:"gå"},
+  {cat:"david", fr:"le pire", sv:"det värsta"},
+  {cat:"david", fr:"ça use", sv:"det sliter"},
+  {cat:"david", fr:"soulier", sv:"sko"},
+  {cat:"david", fr:"tout ce que je veux", sv:"det enda jag vill"},
+  {cat:"david", fr:"pas question", sv:"det kommer inte på fråga"},
+  {cat:"david", fr:"avoir besoin de", sv:"behöva"},
+  {cat:"david", fr:"exercice", sv:"motion"},
+  {cat:"david", fr:"c'est la galère", sv:"det är urjobbigt"},
+  {cat:"david", fr:"à vrai dire", sv:"ärligt talat"},
+  {cat:"david", fr:"avec impatience", sv:"otåligt"},
+  {cat:"david", fr:"faire des progrès", sv:"göra framsteg"},
+  {cat:"david", fr:"à la semaine prochaine", sv:"vi ses i nästa vecka"},
+  {cat:"leila", fr:"à la dernière minute", sv:"i sista minuten"},
+  {cat:"leila", fr:"décidé", sv:"bestämt"},
+  {cat:"leila", fr:"être au chômage", sv:"att vara arbetslös"},
+  {cat:"leila", fr:"faire des économies", sv:"spara"},
+  {cat:"leila", fr:"ce n'est pas grave", sv:"det gör inget"},
+  {cat:"leila", fr:"pratiquement", sv:"praktiskt taget"},
+  {cat:"leila", fr:"faire les magasins", sv:"shoppa"},
+  {cat:"leila", fr:"deviner", sv:"gissa"},
+  {cat:"leila", fr:"elle n'a parlé que de toi", sv:"hon pratade bara om dig"},
+  {cat:"leila", fr:"passe-moi", sv:"ge mig"},
+  {cat:"leila", fr:"rencontré", sv:"träffat"},
+  {cat:"leila", fr:"amoureux / amoureuse de", sv:"kär i"},
+  {cat:"leila", fr:"tu me manques", sv:"jag saknar dig"},
+  {cat:"leila", fr:"reviens vite !", sv:"kom tillbaka snabbt!"},
+  {cat:"noemie", fr:"plaisanter", sv:"skoja, skämta"},
+  {cat:"noemie", fr:"faire un stage", sv:"gå på kurs"},
+  {cat:"noemie", fr:"s'entraîner", sv:"träna"},
+  {cat:"noemie", fr:"dur", sv:"svårt, jobbigt"},
+  {cat:"noemie", fr:"passionnant", sv:"spännande"},
+  {cat:"noemie", fr:"entraînement", sv:"träning"},
+  {cat:"noemie", fr:"crevée", sv:"helt slut"},
+  {cat:"noemie", fr:"tôt", sv:"tidigt"},
+  {cat:"noemie", fr:"fier / fière", sv:"stolt"},
+  {cat:"noemie", fr:"bleu", sv:"blåmärke"},
+  {cat:"noemie", fr:"de ma part", sv:"från mig"},
+  {cat:"noemie", fr:"je joins (joindre)", sv:"jag bifogar (att bifoga)"},
+  {cat:"bric", fr:"réunir", sv:"förena"},
+  {cat:"bric", fr:"force", sv:"styrka"},
+  {cat:"bric", fr:"vitesse", sv:"snabbhet"},
+  {cat:"bric", fr:"rôle", sv:"roll"},
+  {cat:"bric", fr:"costaud", sv:"stark, kraftig"},
+  {cat:"bric", fr:"cependant", sv:"emellertid"},
+  {cat:"bric", fr:"tous les quatre ans", sv:"vart fjärde år"},
+  {cat:"bric", fr:"la Coupe du monde", sv:"världscupen"},
+  {cat:"bric", fr:"se jouer", sv:"spelas"},
+  {cat:"bric", fr:"terrain", sv:"plan"},
+  {cat:"bric", fr:"aussi… que", sv:"lika… som"},
+  {cat:"bric", fr:"à chaque bout", sv:"i varje ände"},
+  {cat:"bric", fr:"poteau", sv:"stolpe"},
+];
+
+const CAT_LABELS = {
+  ovn9:"Övning 9 – Passé composé", ovn10:"Övning 10 – Översätt",
+  ovn11:"Övning 11 – Nekande form", "övning6":"Övning 6 – Reseord",
+  general:"Allmänna ord", romain:"Texto Romain → David",
+  david:"Texto David → Romain", leila:"Texto Leila → Noémie",
+  noemie:"Texto Noémie → Leila", bric:"Bric-à-brac"
+};
+
+let mode = 'flash', deck = [], idx = 0, correct = 0, wrong = 0, revealed = false;
+
+function shuffle(a) {
+  for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function buildDeck() {
+  const cat = document.getElementById('cat-select').value;
+  let words = cat === 'all' ? [...WORDS] : WORDS.filter(w => w.cat === cat);
+  deck = shuffle(words);
+  idx = 0; correct = 0; wrong = 0; revealed = false;
+  updateStats(); render();
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-flash').classList.toggle('active', m === 'flash');
+  document.getElementById('btn-write').classList.toggle('active', m === 'write');
+  buildDeck();
+}
+
+function getDir(word) {
+  if (word.cat === 'ovn9') return 'fr2sv';
+  if (word.cat === 'ovn11') return 'sv2fr';
+  const d = document.getElementById('dir-select').value;
+  return d === 'random' ? (Math.random() < 0.5 ? 'fr2sv' : 'sv2fr') : d;
+}
+
+function getDirLabel(word, d) {
+  if (word.cat === 'ovn9') return 'Böj verbet i passé composé';
+  if (word.cat === 'ovn11') return 'Skriv i nekande form';
+  if (word.cat === 'ovn10') return d === 'fr2sv' ? 'Vad betyder det på svenska?' : 'Översätt till franska';
+  return d === 'fr2sv' ? 'Vad betyder det på svenska?' : 'Hur säger man det på franska?';
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent = deck.length;
+  document.getElementById('s-left').textContent = Math.max(0, deck.length - idx);
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+  document.getElementById('prog').style.width = (deck.length > 0 ? Math.round(idx/deck.length*100) : 0) + '%';
+}
+
+function render() {
+  const el = document.getElementById('main');
+  if (idx >= deck.length) {
+    const pct = deck.length > 0 ? Math.round(correct/deck.length*100) : 0;
+    const emoji = pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪';
+    el.innerHTML = `<div class="done-screen">
+      <div class="emoji">${emoji}</div>
+      <h2>${correct} av ${deck.length} rätt – ${pct}%</h2>
+      <p>${pct>=80?'Riktigt bra jobbat!':pct>=50?'Bra! Öva lite till på de svåra.':'Kör ett varv till, det sitter snart!'}</p>
+      <div class="btn-row">
+        <button class="btn big primary" onclick="buildDeck()">🔄 Kör igen</button>
+        ${wrong>0?`<button class="btn big" onclick="reviewWrong()">🎯 Öva på fel (${wrong})</button>`:''}
+      </div>
+    </div>`;
+    return;
+  }
+
+  const word = deck[idx];
+  const d = getDir(word);
+  const q = d === 'fr2sv' ? word.fr : word.sv;
+  const a = d === 'fr2sv' ? word.sv : word.fr;
+  const dirLabel = getDirLabel(word, d);
+
+  if (mode === 'flash') {
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-cat">${CAT_LABELS[word.cat]||word.cat}</div>
+        <div class="card-dir">${dirLabel}</div>
+        <div class="card-q">${q}</div>
+        <div class="card-a${revealed?' shown':''}">${a}</div>
+      </div>
+      <div class="feedback" id="fb"></div>
+      <div class="btn-row">
+        ${!revealed
+          ? `<button class="btn primary" onclick="reveal()">👁 Visa svar</button>`
+          : `<button class="btn success" onclick="mark(true)">✓ Rätt</button>
+             <button class="btn danger" onclick="mark(false)">✗ Fel</button>`}
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-cat">${CAT_LABELS[word.cat]||word.cat}</div>
+        <div class="card-dir">${dirLabel}</div>
+        <div class="card-q">${q}</div>
+      </div>
+      <div class="input-row">
+        <input type="text" id="ans" placeholder="Skriv ditt svar..." autocomplete="off"
+          onkeydown="if(event.key==='Enter')checkWrite()" />
+        <button class="btn primary" onclick="checkWrite()">Kolla</button>
+      </div>
+      <div class="feedback" id="fb"></div>
+      <div class="btn-row" id="btn-next" style="display:none">
+        <button class="btn primary" onclick="nextCard()">Nästa →</button>
+      </div>`;
+    setTimeout(()=>{ const i=document.getElementById('ans'); if(i)i.focus(); },50);
+  }
+}
+
+function reveal() { revealed=true; render(); }
+
+function mark(ok) {
+  if(ok) correct++; else wrong++;
+  idx++; revealed=false; updateStats(); render();
+}
+
+function normalize(s) {
+  return s.toLowerCase()
+    .replace(/[éèêë]/g,'e').replace(/[àâ]/g,'a').replace(/[îï]/g,'i')
+    .replace(/[ôö]/g,'o').replace(/[ùûü]/g,'u').replace(/ç/g,'c')
+    .replace(/[^\w\s]/g,'').replace(/\s+/g,' ').trim();
+}
+
+function checkWrite() {
+  const inp = document.getElementById('ans');
+  const fb = document.getElementById('fb');
+  if(!inp||!inp.value.trim()) return;
+  const word = deck[idx];
+  const d = getDir(word);
+  const a = d === 'fr2sv' ? word.sv : word.fr;
+  const ok = normalize(inp.value) === normalize(a);
+  inp.className = ok ? 'correct' : 'wrong';
+  if(ok) { fb.textContent='✓ Rätt!'; fb.className='feedback correct'; correct++; }
+  else { fb.innerHTML=`✗ Fel – rätt svar: <strong>${a}</strong>`; fb.className='feedback wrong'; wrong++; }
+  inp.disabled=true;
+  document.getElementById('btn-next').style.display='flex';
+  updateStats();
+}
+
+function nextCard() { idx++; revealed=false; updateStats(); render(); }
+
+function reviewWrong() {
+  deck = shuffle([...deck]);
+  idx=0; correct=0; wrong=0; revealed=false;
+  updateStats(); render();
+}
+
+document.getElementById('cat-select').addEventListener('change', buildDeck);
+document.getElementById('dir-select').addEventListener('change', buildDeck);
+buildDeck();
+</script>
+</body>
+</html>
