@@ -311,7 +311,7 @@ const CAT_LABELS = {
   noemie:"Texto Noémie → Leila", bric:"Bric-à-brac"
 };
 
-let mode = 'flash', deck = [], idx = 0, correct = 0, wrong = 0, revealed = false;
+let mode = 'flash', deck = [], idx = 0, correct = 0, wrong = 0, revealed = false, wrongWords = [];
 
 function shuffle(a) {
   for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
@@ -322,7 +322,7 @@ function buildDeck() {
   const cat = document.getElementById('cat-select').value;
   let words = cat === 'all' ? [...WORDS] : WORDS.filter(w => w.cat === cat);
   deck = shuffle(words);
-  idx = 0; correct = 0; wrong = 0; revealed = false;
+  idx = 0; correct = 0; wrong = 0; revealed = false; wrongWords = [];
   updateStats(); render();
 }
 
@@ -416,7 +416,7 @@ function render() {
 function reveal() { revealed=true; render(); }
 
 function mark(ok) {
-  if(ok) correct++; else wrong++;
+  if(ok) correct++; else { wrong++; wrongWords.push(deck[idx]); }
   idx++; revealed=false; updateStats(); render();
 }
 
@@ -437,7 +437,7 @@ function checkWrite() {
   const ok = normalize(inp.value) === normalize(a);
   inp.className = ok ? 'correct' : 'wrong';
   if(ok) { fb.textContent='✓ Rätt!'; fb.className='feedback correct'; correct++; }
-  else { fb.innerHTML=`✗ Fel – rätt svar: <strong>${a}</strong>`; fb.className='feedback wrong'; wrong++; }
+  else { fb.innerHTML=`✗ Fel – rätt svar: <strong>${a}</strong>`; fb.className='feedback wrong'; wrong++; wrongWords.push(deck[idx]); }
   inp.disabled=true;
   document.getElementById('btn-next').style.display='flex';
   updateStats();
@@ -446,8 +446,8 @@ function checkWrite() {
 function nextCard() { idx++; revealed=false; updateStats(); render(); }
 
 function reviewWrong() {
-  deck = shuffle([...deck]);
-  idx=0; correct=0; wrong=0; revealed=false;
+  deck = shuffle([...wrongWords]);
+  idx=0; correct=0; wrong=0; revealed=false; wrongWords=[];
   updateStats(); render();
 }
 
